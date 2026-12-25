@@ -8,9 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
-  <script>
-    try { document.documentElement.dataset.theme = localStorage.getItem('qcp-theme') || 'dark'; } catch (e) {}
-  </script>
+  <script src="theme.js"></script>
 </head>
 <body>
   <header>
@@ -31,7 +29,7 @@
   </header>
 
   <main>
-    <section id="drop" class="drop">
+    <section id="drop" class="drop" role="button" tabindex="0" aria-label="Drop files here or press Enter to browse">
       <input id="file" type="file" multiple hidden />
       <div class="drop-inner">
         <div class="drop-icon">&#8645;</div>
@@ -39,6 +37,14 @@
         <p class="muted">You can select many files at once</p>
       </div>
     </section>
+
+    <div id="queue-bar" class="queue-bar" hidden>
+      <span id="queue-count" class="queue-count"></span>
+      <div class="queue-actions">
+        <button id="clear-list" type="button">Clear</button>
+        <button id="convert-all" class="primary" type="button">Convert All</button>
+      </div>
+    </div>
 
     <ul id="list" class="list"></ul>
 

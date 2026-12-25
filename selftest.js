@@ -1,4 +1,8 @@
 const assert = require('assert');
+const os = require('os');
+const fs = require('fs');
+const pathMod = require('path');
+const { spawnSync } = require('child_process');
 const c = require('./lib/convert');
 
 assert.strictEqual(c.classify('mp4'), 'video');
@@ -28,26 +32,42 @@ assert.deepStrictEqual(JSON.parse(json)[0], { name: 'Smith, John', age: '42' });
 assert.ok(back.startsWith('name,age'));
 assert.ok(back.includes('"Smith, John"'));
 
+// Extra keys on later rows, null row, and nested objects should not drop data or crash.
+const mixedCsv = c.jsonToCsv(JSON.stringify([
+  { a: 1 },
+  null,
+  { a: 2, b: { nested: true } },
+]));
+assert.ok(mixedCsv.startsWith('a,b'), 'union header preserves keys from later rows');
+assert.ok(mixedCsv.includes('"{""nested"":true}"'), 'nested objects serialize as JSON');
+
 assert.strictEqual(c.convertText('hello', 'txt', 'txt'), 'hello');
 assert.throws(() => c.convertText('x', 'csv', 'png'), /Unsupported text conversion/);
 
 (async () => {
-  const os = require('os');
-  const fs = require('fs');
-  const pathMod = require('path');
-  const { spawnSync } = require('child_process');
-  const probe = spawnSync('ffmpeg', ['-version'], { encoding: 'utf8' });
-  if (probe.error || probe.status !== 0) {
-    console.log('convert self-test: assertions passed (ffmpeg not found, skipped live convert)');
-    return;
-  }
   const dir = fs.mkdtempSync(pathMod.join(os.tmpdir(), 'qcp-test-'));
-  const src = pathMod.join(dir, 'src.png');
-  spawnSync('ffmpeg', ['-y', '-f', 'lavfi', '-i', 'color=c=gold:s=64x64:d=1', '-frames:v', '1', src], { encoding: 'utf8' });
-  const seen = [];
-  const out = await c.convertFile(src, 'webp', dir, (p) => seen.push(p));
-  assert.ok(fs.existsSync(out), 'produced output file');
-  assert.ok(seen.includes(100), 'reported 100% on completion');
-  fs.rmSync(dir, { recursive: true, force: true });
-  console.log('convert self-test: all assertions passed (live png->webp convert ok)');
+  try {
+    // Guard against overwriting the input file in place.
+    const sameFile = pathMod.join(dir, 'sample.txt');
+    fs.writeFileSync(sameFile, 'abc');
+    await assert.rejects(
+      () => c.convertFile(sameFile, 'txt', dir),
+      /Refusing to overwrite input file/
+    );
+
+    const probe = spawnSync('ffmpeg', ['-version'], { encoding: 'utf8' });
+    if (probe.error || probe.status !== 0) {
+      console.log('convert self-test: assertions passed (ffmpeg not found, skipped live convert)');
+      return;
+    }
+    const src = pathMod.join(dir, 'src.png');
+    spawnSync('ffmpeg', ['-y', '-f', 'lavfi', '-i', 'color=c=gold:s=64x64:d=1', '-frames:v', '1', src], { encoding: 'utf8' });
+    const seen = [];
+    const out = await c.convertFile(src, 'webp', dir, (p) => seen.push(p));
+    assert.ok(fs.existsSync(out), 'produced output file');
+    assert.ok(seen.includes(100), 'reported 100% on completion');
+    console.log('convert self-test: all assertions passed (live png->webp convert ok)');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 })();

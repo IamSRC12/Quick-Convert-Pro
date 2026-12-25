@@ -1,15 +1,11 @@
 node_modules/
 dist/
-next/
+.next/
 *.zip
 .env.local
 .env
 .git.bak/
-venv/
-__pycache__/
-*.pyc
 .uploads/
 output/
 resources/bin/*
 !resources/bin/.gitkeep
-

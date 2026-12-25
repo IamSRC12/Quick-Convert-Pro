@@ -27,9 +27,10 @@ Both bundle `ffmpeg` — nothing else to install.
 ## ✨ Features
 
 - Desktop app for Windows (installer + portable `.exe`), with `ffmpeg` bundled
-- Batch conversion — drag many files at once
+- Batch conversion — drag many files at once and run them with **Convert All**
 - Live **progress bar** per file (upload + conversion) with speed-tuned encodes
 - **Light / dark theme** (warm golden light, near-black dark)
+- Localhost-only server (`127.0.0.1`) with streaming disk uploads (2 GB cap), strict CSP headers, and safe DOM rendering
 - Video, audio and image conversion via `ffmpeg`
 - Video → audio extraction and video → GIF
 - `json` ⇄ `csv` ⇄ `txt` conversion without any external tool
@@ -42,7 +43,7 @@ Requires **Node.js 18+**. `ffmpeg` must be on your `PATH` for source runs (it is
 ```bash
 npm install
 npm start            # launch the desktop app
-npm run web          # or: web UI on http://localhost:5173
+npm run web          # or: web UI on http://127.0.0.1:5173
 npm run dist         # build the Windows installer + portable exe (dist/)
 # CLI:
 node cli.js video.mp4 mp3
@@ -55,15 +56,17 @@ Windows one-click web launch: **`START.bat`**.
 
 ```
 Quick-Convert-Pro/
+├── .github/workflows/
+│   └── ci.yml            # syntax check + self-test CI workflow
 ├── lib/
 │   └── convert.js        # format rules, ffmpeg args (async + progress), text conversion
-├── public/               # web UI (index.html, app.js, styles.css)
+├── public/               # web UI (index.html, app.js, styles.css, theme.js)
 ├── electron/
 │   └── main.js           # desktop entry point
 ├── scripts/
 │   └── prepare-ffmpeg.js # bundles ffmpeg/ffprobe for packaging
 ├── build/icon.png        # app icon
-├── server.js             # HTTP server + streaming /api/convert
+├── server.js             # localhost HTTP server + streaming /api/convert
 ├── cli.js                # command-line interface
 ├── selftest.js           # conversion logic self-test
 └── START.bat
@@ -74,6 +77,8 @@ Quick-Convert-Pro/
 ```bash
 npm test
 ```
+
+> **Packaging note:** `electron` (`^30.5.1`) and `electron-builder` (`^24.13.3`) are kept pinned to match the published `v2.0.0` Windows binaries. Upgrading them to the latest major versions is planned for the next binary rebuild release.
 
 ## 📄 License
 
