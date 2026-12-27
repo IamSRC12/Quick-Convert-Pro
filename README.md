@@ -10,9 +10,11 @@
 <p align="center"><b>Convert a whole folder in one pass.</b></p>
 
 
-## Preview
+## Screenshots
 
-![Quick Convert Pro UI](assets/preview.png)
+| Dark Theme | Light Theme |
+| :---: | :---: |
+| ![Quick Convert Pro Dark UI](assets/preview.png) | ![Quick Convert Pro Light UI](assets/preview-light.png) |
 
 ---
 
