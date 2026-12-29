@@ -9,3 +9,7 @@ dist/
 output/
 resources/bin/*
 !resources/bin/.gitkeep
+*.log
+code.txt
+CODE.TXT
+AGENT.md
